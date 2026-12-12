@@ -201,7 +201,7 @@
                                 <p class="form-help"><span>寫給未來，也寫給現在的自己</span><span id="char-count">0 / 240</span></p>
                             </div>
                             <button class="submit-button" type="submit">把願望掛上展示牆　✳</button>
-                            <p class="privacy">此原型會將紙條保存在目前瀏覽器；尚未同步到其他裝置。</p>
+                            <p class="privacy">紙條會公開顯示在願望牆上。請勿填寫密碼或個人敏感資料。</p>
                         </form>
                     </aside>
                 </div>
@@ -210,43 +210,68 @@
     </main>
     <footer>願每個認真許下的願望，都在自己的時間裡慢慢發芽。</footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         (function () {
             "use strict";
-            var NOTES_KEY = "wish-collection-notes-v1";
-            var LIKES_KEY = "wish-collection-likes-v1";
+            var SUPABASE_URL = "https://qjhfwqgkuosvebgfngog.supabase.co";
+            var SUPABASE_KEY = "sb_publishable_TVCICut6kjPDNrrlPktztQ_OCrxHtZz";
             var categories = { self: "給自己", work: "學習工作", life: "生活日常", love: "愛與關係" };
+            var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             var cards = document.getElementById("cards");
             var form = document.getElementById("wish-form");
             var wishInput = document.getElementById("wish");
             var search = document.getElementById("search");
             var filter = "all";
             var toastTimer;
+            var allNotes = [];
+            var reactionCounts = {};
+            var reactedByVisitor = {};
+            var visitorId;
 
-            function read(key, fallback) {
+            function getVisitorId() {
+                var key = "wish-collection-visitor-id-v1";
                 try {
-                    var stored = localStorage.getItem(key);
-                    return stored ? JSON.parse(stored) : fallback;
+                    var storedId = localStorage.getItem(key);
+                    if (storedId) return storedId;
+                    var id = window.crypto.randomUUID();
+                    localStorage.setItem(key, id);
+                    return id;
                 } catch (error) {
-                    console.error("無法讀取願望收集所資料：", error);
-                    return fallback;
+                    console.error("無法保存瀏覽器的祝福識別碼：", error);
+                    showToast("瀏覽器無法保存按讚狀態；重新開啟後可能需要再按一次。");
+                    return window.crypto.randomUUID();
                 }
             }
-            function save(key, data) {
-                try {
-                    localStorage.setItem(key, JSON.stringify(data));
-                    return true;
-                } catch (error) {
-                    console.error("無法儲存願望收集所資料：", error);
-                    showToast("儲存失敗，請確認瀏覽器允許網站使用儲存空間。");
-                    return false;
-                }
-            }
-            function notes() {
-                var stored = read(NOTES_KEY, []);
-                return Array.isArray(stored) ? stored.filter(function (note) {
-                    return note && typeof note.text === "string" && categories[note.category];
-                }) : [];
+
+            async function loadNotes() {
+                var result = await supabaseClient
+                    .from("wishes")
+                    .select("id, author, category, content, created_at")
+                    .order("created_at", { ascending: false })
+                    .limit(200);
+                if (result.error) throw result.error;
+                allNotes = result.data.map(function (row) {
+                    return {
+                        id: row.id,
+                        author: row.author,
+                        category: row.category,
+                        text: row.content,
+                        createdAt: row.created_at
+                    };
+                });
+
+                var reactionsResult = await supabaseClient.rpc("get_wish_reaction_counts", {
+                    p_visitor_id: visitorId
+                });
+                if (reactionsResult.error) throw reactionsResult.error;
+                reactionCounts = {};
+                reactedByVisitor = {};
+                reactionsResult.data.forEach(function (row) {
+                    reactionCounts[row.wish_id] = Number(row.reaction_count);
+                    reactedByVisitor[row.wish_id] = row.reacted_by_visitor;
+                });
+                render();
             }
             function escapeHtml(value) {
                 return String(value).replace(/[&<>"']/g, function (char) {
@@ -261,18 +286,15 @@
                 toastTimer = window.setTimeout(function () { toast.classList.remove("visible"); }, 2600);
             }
             function render() {
-                var all = notes();
-                var likes = read(LIKES_KEY, {});
-                if (!likes || typeof likes !== "object" || Array.isArray(likes)) likes = {};
                 var query = search.value.trim().toLocaleLowerCase();
-                var shown = all.filter(function (note) {
+                var shown = allNotes.filter(function (note) {
                     return (filter === "all" || note.category === filter) &&
                         (!query || note.text.toLocaleLowerCase().indexOf(query) !== -1 ||
                         (note.author || "").toLocaleLowerCase().indexOf(query) !== -1);
                 });
-                document.getElementById("wish-count").textContent = String(all.length);
+                document.getElementById("wish-count").textContent = String(allNotes.length);
                 if (!shown.length) {
-                    var isEmpty = !all.length;
+                    var isEmpty = !allNotes.length;
                     cards.innerHTML = '<div class="empty"><span class="empty-icon" aria-hidden="true">✳</span><strong>' +
                         (isEmpty ? "牆上還沒有紙條，等你來寫下第一個願望。" : "沒有找到符合條件的紙條。") +
                         '</strong><p>' + (isEmpty ? "寫下你的心願，讓這面牆從一個小小的祝福開始。" : "試試其他關鍵字或分類吧。") + "</p></div>";
@@ -281,39 +303,48 @@
                 cards.innerHTML = shown.map(function (note) {
                     var date = new Date(note.createdAt);
                     var dateText = isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("zh-TW", { year: "numeric", month: "short", day: "numeric" }).format(date);
-                    var liked = Boolean(likes[note.id]);
+                    var likeCount = reactionCounts[note.id] || 0;
+                    var liked = Boolean(reactedByVisitor[note.id]);
                     return '<article class="card"><div class="card-meta"><span class="category">' + categories[note.category] +
                         '</span><time class="date" datetime="' + escapeHtml(note.createdAt) + '">' + escapeHtml(dateText) +
                         '</time></div><p class="wish-text">' + escapeHtml(note.text) + '</p><div class="card-bottom"><span class="author">' +
                         escapeHtml(note.author || "匿名旅人") + '</span><button class="like" type="button" data-like="' +
                         escapeHtml(note.id) + '" aria-pressed="' + String(liked) + '" aria-label="' + (liked ? "取消" : "送出") +
-                        '祝福，' + Number(note.likes) + ' 個祝福"><span aria-hidden="true">' + (liked ? "♥" : "♡") +
-                        '</span><span>' + Number(note.likes) + "</span></button></div></article>";
+                        '祝福，' + likeCount + ' 個祝福"><span aria-hidden="true">' + (liked ? "♥" : "♡") +
+                        '</span><span>' + likeCount + "</span></button></div></article>";
                 }).join("");
             }
-            form.addEventListener("submit", function (event) {
+            form.addEventListener("submit", async function (event) {
                 event.preventDefault();
                 var text = wishInput.value.trim();
                 if (!text) { wishInput.focus(); return; }
-                var all = notes();
-                all.unshift({
-                    id: window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2),
+                var button = form.querySelector(".submit-button");
+                button.disabled = true;
+                var result = await supabaseClient.from("wishes").insert({
                     author: document.getElementById("author").value.trim(),
                     category: document.getElementById("category").value,
-                    text: text,
-                    createdAt: new Date().toISOString(),
-                    likes: 0
+                    content: text
                 });
-                if (!save(NOTES_KEY, all)) return;
+                button.disabled = false;
+                if (result.error) {
+                    console.error("無法發布願望：", result.error);
+                    showToast("發布失敗，請稍後再試。若資料表尚未建立，請先完成資料庫設定。");
+                    return;
+                }
                 form.reset();
                 document.getElementById("char-count").textContent = "0 / 240";
                 filter = "all";
-                document.querySelectorAll(".filter").forEach(function (button) {
-                    button.setAttribute("aria-pressed", String(button.dataset.filter === "all"));
+                document.querySelectorAll(".filter").forEach(function (item) {
+                    item.setAttribute("aria-pressed", String(item.dataset.filter === "all"));
                 });
                 search.value = "";
-                render();
-                showToast("你的願望已掛上展示牆，願它慢慢發芽。");
+                try {
+                    await loadNotes();
+                    showToast("你的願望已掛上展示牆，願它慢慢發芽。");
+                } catch (error) {
+                    console.error("願望已發布，但無法重新載入展示牆：", error);
+                    showToast("願望已發布，但展示牆載入失敗，請重新整理頁面。");
+                }
             });
             wishInput.addEventListener("input", function () {
                 document.getElementById("char-count").textContent = wishInput.value.length + " / 240";
@@ -328,24 +359,60 @@
                 });
             });
             search.addEventListener("input", render);
-            cards.addEventListener("click", function (event) {
+            cards.addEventListener("click", async function (event) {
                 var button = event.target.closest("[data-like]");
                 if (!button) return;
-                var all = notes();
-                var note = all.find(function (item) { return item.id === button.dataset.like; });
-                if (!note) return;
-                var likes = read(LIKES_KEY, {});
-                if (!likes || typeof likes !== "object" || Array.isArray(likes)) likes = {};
-                var liked = Boolean(likes[note.id]);
-                note.likes = Math.max(0, Number(note.likes) + (liked ? -1 : 1));
-                if (liked) delete likes[note.id];
-                else likes[note.id] = true;
-                if (save(NOTES_KEY, all) && save(LIKES_KEY, likes)) render();
+                button.disabled = true;
+                var query = supabaseClient.from("wish_reactions").delete()
+                    .eq("wish_id", button.dataset.like).eq("visitor_id", visitorId);
+                var result;
+                if (reactedByVisitor[button.dataset.like]) {
+                    result = await query;
+                } else {
+                    result = await supabaseClient.from("wish_reactions").insert({
+                        wish_id: button.dataset.like,
+                        visitor_id: visitorId
+                    });
+                }
+                button.disabled = false;
+                if (result.error) {
+                    console.error("無法更新祝福：", result.error);
+                    showToast("送出祝福失敗，請稍後再試。");
+                    return;
+                }
+                try {
+                    await loadNotes();
+                } catch (error) {
+                    console.error("無法更新祝福數：", error);
+                    showToast("祝福已送出，但無法更新顯示；請重新整理頁面。");
+                }
             });
-            window.addEventListener("storage", function (event) {
-                if (event.key === NOTES_KEY || event.key === LIKES_KEY) render();
+
+            visitorId = getVisitorId();
+            document.getElementById("cards").innerHTML =
+                '<div class="empty"><span class="empty-icon" aria-hidden="true">✳</span><strong>正在連接願望展示牆…</strong><p>很快就能看見大家的心願。</p></div>';
+            supabaseClient.channel("public-wish-board")
+                .on("postgres_changes", { event: "*", schema: "public", table: "wishes" }, function () {
+                    loadNotes().catch(function (error) {
+                        console.error("即時更新願望失敗：", error);
+                        showToast("願望牆暫時無法更新，請稍後重新整理。");
+                    });
+                })
+                .on("postgres_changes", { event: "*", schema: "public", table: "wish_reactions" }, function () {
+                    loadNotes().catch(function (error) {
+                        console.error("即時更新祝福失敗：", error);
+                    });
+                })
+                .subscribe(function (status) {
+                    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                        console.error("即時同步連線狀態：", status);
+                    }
+                });
+            loadNotes().catch(function (error) {
+                console.error("無法連接願望展示牆：", error);
+                cards.innerHTML = '<div class="empty"><span class="empty-icon" aria-hidden="true">✳</span><strong>暫時無法連接願望牆。</strong><p>請確認已在 Supabase 執行資料庫設定，並重新整理頁面。</p></div>';
+                showToast("連線失敗，請確認 Supabase 專案設定與網路連線。");
             });
-            render();
         }());
     </script>
 </body>

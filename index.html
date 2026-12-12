@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5ef">
+    <meta name="description" content="寫下新年期許與明年的願望，把心願掛上展示牆。">
+    <title>願望收集所 — 把心願掛上新的一年</title>
+    <style>
+        :root {
+            --paper: #f7f5ef;
+            --ink: #263b32;
+            --green: #355d4d;
+            --rose: #bd7464;
+            --muted: #788078;
+            --line: #e8e5dc;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+        .header, .hero, .main-inner { width: min(1100px, calc(100% - 40px)); margin: auto; }
+        .header {
+            height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(53, 93, 77, .12);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; color: var(--green); font-family: Georgia, serif; font-size: 19px; font-weight: bold; letter-spacing: .05em; }
+        .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #c9d2c7; border-radius: 50%; }
+        .header-note { color: var(--muted); font-size: 12px; }
+        .hero { min-height: 385px; padding: 55px 0; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+        .eyebrow, .kicker { color: var(--rose); font-size: 11px; font-weight: 700; letter-spacing: .17em; }
+        .eyebrow { margin-bottom: 18px; }
+        h1, h2, h3, p { margin-top: 0; }
+        h1 { margin-bottom: 16px; color: var(--green); font-family: Georgia, "Noto Serif TC", serif; font-size: clamp(40px, 6vw, 62px); font-weight: 500; letter-spacing: .06em; line-height: 1.32; }
+        h1 em { color: var(--rose); font-style: normal; }
+        .hero-copy { max-width: 470px; margin-bottom: 25px; color: #707971; font-size: 14px; letter-spacing: .04em; line-height: 1.9; }
+        .button-link, .submit-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; border: 0; border-radius: 3px; background: var(--green); color: white; text-decoration: none; font-size: 13px; letter-spacing: .06em; transition: background .2s, transform .2s; }
+        .button-link:hover, .submit-button:hover { transform: translateY(-1px); background: #26483b; }
+        .art { position: relative; flex: 0 0 270px; height: 270px; }
+        .halo { position: absolute; inset: 12px; border: 1px solid #e2d7bf; border-radius: 50%; }
+        .note {
+            position: absolute;
+            width: 145px;
+            min-height: 155px;
+            padding: 24px 18px;
+            background: #f1e8d2;
+            box-shadow: 0 12px 25px #35382b18;
+            color: #75684e;
+            font-family: Georgia, "Noto Serif TC", serif;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .note::before { position: absolute; top: -7px; left: 40%; width: 45px; height: 13px; transform: rotate(-4deg); background: #d7c18d99; content: ""; }
+        .note-one { top: 28px; left: 20px; transform: rotate(-7deg); }
+        .note-two { right: 12px; bottom: 20px; transform: rotate(6deg); background: #e8ecdf; color: #596c59; }
+        .spark { position: absolute; color: #c8a96e; font-size: 22px; }
+        .spark-one { top: 14px; right: 20px; }
+        .spark-two { bottom: 20px; left: 5px; font-size: 15px; }
+        .wall-section { padding: 58px 20px 70px; border-top: 1px solid #e7e5dc; background: #f0eee7; }
+        .main-inner { max-width: 1100px; }
+        .section-head { margin-bottom: 24px; display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+        .kicker { margin-bottom: 7px; }
+        h2 { margin-bottom: 0; color: var(--green); font-family: Georgia, "Noto Serif TC", serif; font-size: 28px; font-weight: 500; letter-spacing: .06em; }
+        .caption { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+        .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+        .count strong { color: var(--green); font-family: Georgia, serif; font-size: 23px; font-weight: 400; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 305px; align-items: start; gap: 22px; }
+        .wall { min-width: 0; padding: 20px; border: 1px solid #e5e3d9; border-radius: 4px; background: #ffffff8c; }
+        .toolbar { margin-bottom: 19px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .filters { display: flex; flex-wrap: wrap; gap: 5px; }
+        .filter { padding: 7px 10px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: #737d75; font-size: 11px; }
+        .filter:hover { border-color: #d8ded5; }
+        .filter[aria-pressed="true"] { background: var(--green); color: white; }
+        .search { width: 165px; min-width: 120px; height: 34px; padding: 0 9px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: white; color: #829087; }
+        .search input { width: 100%; border: 0; outline: 0; font-size: 11px; }
+        .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+        .card { position: relative; min-height: 195px; padding: 20px 18px 15px; border: 1px solid #77704b16; background: #fffdf8; box-shadow: 0 4px 14px #3b43370b; animation: appear .24s ease both; }
+        .card::before { position: absolute; top: -6px; left: calc(50% - 21px); width: 42px; height: 12px; transform: rotate(-2deg); background: #dbc28f80; content: ""; }
+        .card:nth-child(4n + 2) { background: #f7f8f1; }
+        .card:nth-child(4n + 3) { background: #fcf4ef; }
+        .card:nth-child(4n) { background: #f3f6f5; }
+        @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .card-meta, .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .card-meta { margin-bottom: 11px; }
+        .category { padding: 4px 7px; border-radius: 2px; background: #e9eee7; color: #56705d; font-size: 10px; }
+        .date { color: #989c93; font-size: 10px; }
+        .wish-text { min-height: 70px; margin-bottom: 14px; color: #3e4c42; font-family: "Noto Serif TC", "Songti TC", Georgia, serif; font-size: 14px; letter-spacing: .03em; line-height: 1.85; overflow-wrap: anywhere; white-space: pre-wrap; }
+        .card-bottom { padding-top: 9px; border-top: 1px solid #555f4e1a; color: #899087; font-size: 11px; }
+        .author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .like { padding: 2px 3px; display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #92958d; font-size: 12px; }
+        .like:hover, .like[aria-pressed="true"] { color: var(--rose); }
+        .empty { grid-column: 1 / -1; min-height: 220px; padding: 28px; display: grid; align-content: center; justify-items: center; border: 1px dashed #d8d9cf; color: var(--muted); text-align: center; }
+        .empty-icon { margin-bottom: 10px; color: #b7a577; font-size: 25px; }
+        .empty strong { margin-bottom: 6px; color: #526357; font-family: Georgia, "Noto Serif TC", serif; font-size: 16px; font-weight: 500; }
+        .empty p { margin: 0; font-size: 11px; line-height: 1.8; }
+        .write-card { position: sticky; top: 16px; padding: 22px; border: 1px solid #355d4d22; border-radius: 4px; background: #fffefa; box-shadow: 0 12px 30px #2f3e3310; }
+        .write-title { margin: 0 0 5px; color: var(--green); font-family: Georgia, "Noto Serif TC", serif; font-size: 20px; font-weight: 500; letter-spacing: .06em; }
+        .write-caption { margin-bottom: 17px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+        .field { margin-bottom: 13px; }
+        .field label { margin-bottom: 6px; display: block; color: #526157; font-size: 11px; font-weight: 600; }
+        .optional { color: #a4a89e; font-weight: 400; }
+        .field input, .field select, .field textarea { width: 100%; border: 1px solid #e6e6dd; border-radius: 2px; outline: 0; background: white; color: #34443a; font-size: 12px; }
+        .field input, .field select { height: 37px; padding: 0 10px; }
+        .field textarea { min-height: 117px; padding: 10px; resize: vertical; line-height: 1.8; }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: #8ca494; }
+        .field input::placeholder, .field textarea::placeholder { color: #afb3aa; }
+        .form-help { margin: 5px 0 0; display: flex; justify-content: space-between; color: #9b9f96; font-size: 10px; }
+        .submit-button { width: 100%; min-height: 41px; margin-top: 3px; }
+        .privacy { margin: 10px 0 0; color: #92968d; font-size: 10px; line-height: 1.6; text-align: center; }
+        .toast { position: fixed; right: 20px; bottom: 20px; z-index: 2; max-width: calc(100vw - 40px); padding: 12px 16px; transform: translateY(8px); border: 1px solid #355d4d22; background: #fffefa; box-shadow: 0 8px 25px #28342b20; color: var(--green); font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+        .toast.visible { transform: translateY(0); opacity: 1; }
+        footer { padding: 22px 15px; color: #8c9389; font-size: 11px; text-align: center; }
+        @media (max-width: 850px) {
+            .layout { grid-template-columns: minmax(0, 1fr) 275px; gap: 15px; }
+            .wall { padding: 15px; }
+            .toolbar { align-items: flex-start; flex-direction: column; }
+            .search { width: 100%; }
+            .art { flex-basis: 240px; transform: scale(.9); }
+        }
+        @media (max-width: 650px) {
+            .header, .hero, .main-inner { width: calc(100% - 32px); }
+            .header { height: 65px; }
+            .brand { font-size: 16px; }
+            .header-note { max-width: 145px; font-size: 10px; text-align: right; }
+            .hero { min-height: 345px; padding: 48px 0; }
+            .hero-copy { max-width: 400px; font-size: 13px; }
+            .art { position: absolute; right: -100px; z-index: -1; transform: scale(.67); opacity: .43; }
+            .wall-section { padding: 42px 16px 54px; }
+            .section-head { align-items: flex-start; }
+            h2 { font-size: 24px; }
+            .count { padding-top: 12px; font-size: 10px; }
+            .count strong { font-size: 20px; }
+            .layout { grid-template-columns: 1fr; }
+            .write-card { position: static; grid-row: 1; }
+            .wall { grid-row: 2; }
+            .cards { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>願望收集所</div>
+        <span class="header-note">把心願寫下來，讓祝福彼此看見</span>
+    </header>
+    <main>
+        <section class="hero" aria-labelledby="hero-title">
+            <div>
+                <p class="eyebrow">A LITTLE WISH FOR THE NEW YEAR</p>
+                <h1 id="hero-title">把願望，掛上<br><em>新的一年</em></h1>
+                <p class="hero-copy">寫下你的新年期許、明年的小小心願，或一句想送給自己的話。讓每一張紙條，都成為走向未來的一點勇氣。</p>
+                <a class="button-link" href="#write">寫下我的願望 <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="art" aria-hidden="true">
+                <div class="halo"></div><span class="spark spark-one">✳</span><span class="spark spark-two">✦</span>
+                <div class="note note-one">新的一年，<br>也要好好喜歡<br>每一個自己。</div>
+                <div class="note note-two">慢慢走，<br>也會走到<br>想去的地方。</div>
+            </div>
+        </section>
+        <section class="wall-section" id="wall" aria-labelledby="wall-title">
+            <div class="main-inner">
+                <div class="section-head">
+                    <div><p class="kicker">OUR LITTLE HOPES</p><h2 id="wall-title">願望展示牆</h2><p class="caption">每一個心願，都值得被好好收藏。</p></div>
+                    <div class="count" aria-live="polite"><strong id="wish-count">0</strong> 張心願紙條</div>
+                </div>
+                <div class="layout">
+                    <section class="wall" aria-label="願望紙條列表">
+                        <div class="toolbar">
+                            <div class="filters" role="group" aria-label="依願望類別篩選">
+                                <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+                                <button class="filter" type="button" data-filter="self" aria-pressed="false">給自己</button>
+                                <button class="filter" type="button" data-filter="work" aria-pressed="false">學習工作</button>
+                                <button class="filter" type="button" data-filter="life" aria-pressed="false">生活日常</button>
+                                <button class="filter" type="button" data-filter="love" aria-pressed="false">愛與關係</button>
+                            </div>
+                            <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋紙條內容" aria-label="搜尋紙條內容"></label>
+                        </div>
+                        <div class="cards" id="cards" aria-live="polite"></div>
+                    </section>
+                    <aside class="write-card" id="write" aria-labelledby="write-title">
+                        <p class="kicker">LEAVE A LITTLE WISH</p>
+                        <h3 class="write-title" id="write-title">掛上一張紙條</h3>
+                        <p class="write-caption">不必是多大的願望，寫下此刻最想珍惜的事就好。</p>
+                        <form id="wish-form">
+                            <div class="field"><label for="author">怎麼稱呼你 <span class="optional">（選填）</span></label><input id="author" name="author" maxlength="24" placeholder="留個名字，或當個匿名旅人"></div>
+                            <div class="field"><label for="category">願望分類</label><select id="category" name="category"><option value="self">給自己</option><option value="work">學習工作</option><option value="life">生活日常</option><option value="love">愛與關係</option></select></div>
+                            <div class="field">
+                                <label for="wish">寫下你的新年期許或願望</label>
+                                <textarea id="wish" name="wish" maxlength="240" required placeholder="明年，希望自己可以……&#10;或是，我想對未來的自己說……"></textarea>
+                                <p class="form-help"><span>寫給未來，也寫給現在的自己</span><span id="char-count">0 / 240</span></p>
+                            </div>
+                            <button class="submit-button" type="submit">把願望掛上展示牆　✳</button>
+                            <p class="privacy">此原型會將紙條保存在目前瀏覽器；尚未同步到其他裝置。</p>
+                        </form>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer>願每個認真許下的願望，都在自己的時間裡慢慢發芽。</footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+        (function () {
+            "use strict";
+            var NOTES_KEY = "wish-collection-notes-v1";
+            var LIKES_KEY = "wish-collection-likes-v1";
+            var categories = { self: "給自己", work: "學習工作", life: "生活日常", love: "愛與關係" };
+            var cards = document.getElementById("cards");
+            var form = document.getElementById("wish-form");
+            var wishInput = document.getElementById("wish");
+            var search = document.getElementById("search");
+            var filter = "all";
+            var toastTimer;
+
+            function read(key, fallback) {
+                try {
+                    var stored = localStorage.getItem(key);
+                    return stored ? JSON.parse(stored) : fallback;
+                } catch (error) {
+                    console.error("無法讀取願望收集所資料：", error);
+                    return fallback;
+                }
+            }
+            function save(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                    return true;
+                } catch (error) {
+                    console.error("無法儲存願望收集所資料：", error);
+                    showToast("儲存失敗，請確認瀏覽器允許網站使用儲存空間。");
+                    return false;
+                }
+            }
+            function notes() {
+                var stored = read(NOTES_KEY, []);
+                return Array.isArray(stored) ? stored.filter(function (note) {
+                    return note && typeof note.text === "string" && categories[note.category];
+                }) : [];
+            }
+            function escapeHtml(value) {
+                return String(value).replace(/[&<>"']/g, function (char) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+                });
+            }
+            function showToast(message) {
+                var toast = document.getElementById("toast");
+                toast.textContent = message;
+                toast.classList.add("visible");
+                window.clearTimeout(toastTimer);
+                toastTimer = window.setTimeout(function () { toast.classList.remove("visible"); }, 2600);
+            }
+            function render() {
+                var all = notes();
+                var likes = read(LIKES_KEY, {});
+                if (!likes || typeof likes !== "object" || Array.isArray(likes)) likes = {};
+                var query = search.value.trim().toLocaleLowerCase();
+                var shown = all.filter(function (note) {
+                    return (filter === "all" || note.category === filter) &&
+                        (!query || note.text.toLocaleLowerCase().indexOf(query) !== -1 ||
+                        (note.author || "").toLocaleLowerCase().indexOf(query) !== -1);
+                });
+                document.getElementById("wish-count").textContent = String(all.length);
+                if (!shown.length) {
+                    var isEmpty = !all.length;
+                    cards.innerHTML = '<div class="empty"><span class="empty-icon" aria-hidden="true">✳</span><strong>' +
+                        (isEmpty ? "牆上還沒有紙條，等你來寫下第一個願望。" : "沒有找到符合條件的紙條。") +
+                        '</strong><p>' + (isEmpty ? "寫下你的心願，讓這面牆從一個小小的祝福開始。" : "試試其他關鍵字或分類吧。") + "</p></div>";
+                    return;
+                }
+                cards.innerHTML = shown.map(function (note) {
+                    var date = new Date(note.createdAt);
+                    var dateText = isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("zh-TW", { year: "numeric", month: "short", day: "numeric" }).format(date);
+                    var liked = Boolean(likes[note.id]);
+                    return '<article class="card"><div class="card-meta"><span class="category">' + categories[note.category] +
+                        '</span><time class="date" datetime="' + escapeHtml(note.createdAt) + '">' + escapeHtml(dateText) +
+                        '</time></div><p class="wish-text">' + escapeHtml(note.text) + '</p><div class="card-bottom"><span class="author">' +
+                        escapeHtml(note.author || "匿名旅人") + '</span><button class="like" type="button" data-like="' +
+                        escapeHtml(note.id) + '" aria-pressed="' + String(liked) + '" aria-label="' + (liked ? "取消" : "送出") +
+                        '祝福，' + Number(note.likes) + ' 個祝福"><span aria-hidden="true">' + (liked ? "♥" : "♡") +
+                        '</span><span>' + Number(note.likes) + "</span></button></div></article>";
+                }).join("");
+            }
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                var text = wishInput.value.trim();
+                if (!text) { wishInput.focus(); return; }
+                var all = notes();
+                all.unshift({
+                    id: window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2),
+                    author: document.getElementById("author").value.trim(),
+                    category: document.getElementById("category").value,
+                    text: text,
+                    createdAt: new Date().toISOString(),
+                    likes: 0
+                });
+                if (!save(NOTES_KEY, all)) return;
+                form.reset();
+                document.getElementById("char-count").textContent = "0 / 240";
+                filter = "all";
+                document.querySelectorAll(".filter").forEach(function (button) {
+                    button.setAttribute("aria-pressed", String(button.dataset.filter === "all"));
+                });
+                search.value = "";
+                render();
+                showToast("你的願望已掛上展示牆，願它慢慢發芽。");
+            });
+            wishInput.addEventListener("input", function () {
+                document.getElementById("char-count").textContent = wishInput.value.length + " / 240";
+            });
+            document.querySelectorAll(".filter").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    filter = button.dataset.filter;
+                    document.querySelectorAll(".filter").forEach(function (item) {
+                        item.setAttribute("aria-pressed", String(item === button));
+                    });
+                    render();
+                });
+            });
+            search.addEventListener("input", render);
+            cards.addEventListener("click", function (event) {
+                var button = event.target.closest("[data-like]");
+                if (!button) return;
+                var all = notes();
+                var note = all.find(function (item) { return item.id === button.dataset.like; });
+                if (!note) return;
+                var likes = read(LIKES_KEY, {});
+                if (!likes || typeof likes !== "object" || Array.isArray(likes)) likes = {};
+                var liked = Boolean(likes[note.id]);
+                note.likes = Math.max(0, Number(note.likes) + (liked ? -1 : 1));
+                if (liked) delete likes[note.id];
+                else likes[note.id] = true;
+                if (save(NOTES_KEY, all) && save(LIKES_KEY, likes)) render();
+            });
+            window.addEventListener("storage", function (event) {
+                if (event.key === NOTES_KEY || event.key === LIKES_KEY) render();
+            });
+            render();
+        }());
+    </script>
+</body>
+</html>

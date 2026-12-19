@@ -71,6 +71,76 @@ $$;
 
 grant execute on function public.get_wish_reaction_counts(text) to anon, authenticated;
 
+create table if not exists public.profiles (
+    id uuid primary key references auth.users(id) on delete cascade,
+    role text not null default 'member' check (role in ('member', 'admin')),
+    created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "Users can read own profile" on public.profiles;
+create policy "Users can read own profile"
+    on public.profiles for select
+    to authenticated
+    using (auth.uid() = id);
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select exists (
+        select 1
+        from public.profiles
+        where id = auth.uid() and role = 'admin'
+    );
+$$;
+
+grant execute on function public.is_admin() to authenticated;
+grant select on public.profiles to authenticated;
+grant delete on public.wishes to authenticated;
+
+drop policy if exists "Only admins can delete wishes" on public.wishes;
+create policy "Only admins can delete wishes"
+    on public.wishes for delete
+    to authenticated
+    using (public.is_admin());
+
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    insert into public.profiles (id, role)
+    values (new.id, 'member')
+    on conflict (id) do nothing;
+    return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_auth_user();
+
+insert into public.profiles (id, role)
+select id, 'member'
+from auth.users
+on conflict (id) do nothing;
+
+-- Set an authenticated account as admin after creating it:
+-- update public.profiles
+-- set role = 'admin'
+-- where id = (
+--     select id from auth.users
+--     where email = 'admin@example.com'
+-- );
+
 do $$
 begin
     if not exists (

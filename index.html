@@ -38,12 +38,6 @@
         .brand { display: flex; align-items: center; gap: 10px; color: var(--red); font-family: Georgia, serif; font-size: 19px; font-weight: bold; letter-spacing: .05em; }
         .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #e6c88f; border-radius: 50%; color: var(--gold); }
         .header-note { color: var(--muted); font-size: 12px; }
-        .header-actions { display: flex; align-items: center; gap: 9px; }
-        .auth-button { min-height: 32px; padding: 0 11px; border: 1px solid #d7b876; border-radius: 3px; background: transparent; color: var(--red); font-size: 11px; }
-        .auth-button.primary { border-color: var(--red); background: var(--red); color: white; }
-        .auth-status { max-width: 180px; color: var(--muted); font-size: 10px; text-align: right; }
-        .bulk-delete { display: none; min-height: 30px; padding: 0 9px; border: 1px solid #a32c2b; border-radius: 3px; background: #fff8f4; color: var(--red); font-size: 10px; }
-        .bulk-delete.visible { display: inline-flex; align-items: center; }
         .hero { min-height: 385px; padding: 55px 0; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
         .eyebrow, .kicker { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .17em; }
         .eyebrow { margin-bottom: 18px; }
@@ -84,7 +78,6 @@
         .layout { display: grid; grid-template-columns: minmax(0, 1fr) 305px; align-items: start; gap: 22px; }
         .wall { min-width: 0; padding: 20px; border: 1px solid #e7d8c0; border-radius: 4px; background: #fffcf5e0; }
         .toolbar { margin-bottom: 19px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .toolbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
         .filters { display: flex; flex-wrap: wrap; gap: 5px; }
         .filter { padding: 7px 10px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: #806f65; font-size: 11px; }
         .filter:hover { border-color: #d5b576; }
@@ -107,15 +100,6 @@
         .author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .like { padding: 2px 3px; display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #92958d; font-size: 12px; }
         .like:hover, .like[aria-pressed="true"] { color: var(--red); }
-        .delete-wish { padding: 5px 7px; border: 1px solid #a32c2b33; border-radius: 2px; background: #fff8f4; color: var(--red); font-size: 10px; }
-        .delete-wish:hover { background: var(--red); color: white; }
-        .card-actions { display: flex; align-items: center; gap: 5px; }
-        .auth-dialog { width: min(390px, calc(100% - 32px)); padding: 0; border: 1px solid #e4c995; border-radius: 5px; background: #fffdf8; color: var(--ink); }
-        .auth-dialog::backdrop { background: #382b2470; }
-        .auth-dialog-inner { padding: 22px; }
-        .auth-dialog h3 { margin-bottom: 5px; color: var(--red); font-family: Georgia, "Noto Serif TC", serif; font-size: 21px; font-weight: 500; }
-        .auth-dialog .write-caption { margin-bottom: 15px; }
-        .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
         .empty { grid-column: 1 / -1; min-height: 220px; padding: 28px; display: grid; align-content: center; justify-items: center; border: 1px dashed #e2cda8; color: var(--muted); text-align: center; }
         .empty-icon { margin-bottom: 10px; color: var(--gold); font-size: 25px; }
         .empty strong { margin-bottom: 6px; color: var(--red); font-family: Georgia, "Noto Serif TC", serif; font-size: 16px; font-weight: 500; }
@@ -161,8 +145,6 @@
             .write-card { position: static; grid-row: 1; }
             .wall { grid-row: 2; }
             .cards { grid-template-columns: 1fr; }
-            .toolbar-actions { width: 100%; align-items: flex-start; }
-            .toolbar-actions .search { width: 100%; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -172,10 +154,7 @@
 <body>
     <header class="header">
         <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>願望收集所</div>
-        <div class="header-actions">
-            <span class="auth-status" id="auth-status">把心願寫下來，讓祝福彼此看見</span>
-            <button class="auth-button" id="auth-button" type="button">管理者登入</button>
-        </div>
+        <span class="header-note">把心願寫下來，讓祝福彼此看見</span>
     </header>
     <main>
         <section class="hero" aria-labelledby="hero-title">
@@ -207,10 +186,7 @@
                                 <button class="filter" type="button" data-filter="life" aria-pressed="false">生活日常</button>
                                 <button class="filter" type="button" data-filter="love" aria-pressed="false">愛與關係</button>
                             </div>
-                            <div class="toolbar-actions">
-                                <button class="bulk-delete" id="bulk-delete" type="button">刪除全部紙條</button>
-                                <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋紙條內容" aria-label="搜尋紙條內容"></label>
-                            </div>
+                            <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋紙條內容" aria-label="搜尋紙條內容"></label>
                         </div>
                         <div class="cards" id="cards" aria-live="polite"></div>
                     </section>
@@ -235,18 +211,6 @@
         </section>
     </main>
     <footer>願每個認真許下的願望，都在自己的時間裡慢慢發芽。</footer>
-    <dialog class="auth-dialog" id="auth-dialog">
-        <form class="auth-dialog-inner" id="auth-form">
-            <h3>管理者登入</h3>
-            <p class="write-caption">登入後才可刪除願望紙條。</p>
-            <div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="username" required></div>
-            <div class="field"><label for="auth-password">密碼</label><input id="auth-password" type="password" autocomplete="current-password" required></div>
-            <div class="dialog-actions">
-                <button class="auth-button" id="auth-cancel" type="button">取消</button>
-                <button class="auth-button primary" type="submit">登入</button>
-            </div>
-        </form>
-    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -266,8 +230,6 @@
             var reactionCounts = {};
             var reactedByVisitor = {};
             var visitorId;
-            var isAdmin = false;
-            var currentUser = null;
 
             function getVisitorId() {
                 var key = "wish-collection-visitor-id-v1";
@@ -325,37 +287,6 @@
                 window.clearTimeout(toastTimer);
                 toastTimer = window.setTimeout(function () { toast.classList.remove("visible"); }, 2600);
             }
-            async function refreshAdmin() {
-                var { data: { session } } = await supabaseClient.auth.getSession();
-                currentUser = session ? session.user : null;
-                isAdmin = false;
-                if (currentUser) {
-                    var profileResult = await supabaseClient
-                        .from("profiles")
-                        .select("role")
-                        .eq("id", currentUser.id)
-                        .maybeSingle();
-                    if (profileResult.error) {
-                        console.error("無法讀取管理者角色：", profileResult.error);
-                    } else {
-                        isAdmin = profileResult.data && profileResult.data.role === "admin";
-                    }
-                }
-                var authButton = document.getElementById("auth-button");
-                var authStatus = document.getElementById("auth-status");
-                if (isAdmin) {
-                    authStatus.textContent = "管理者：" + (currentUser.email || "已登入");
-                    authButton.textContent = "登出";
-                } else if (currentUser) {
-                    authStatus.textContent = "一般登入者";
-                    authButton.textContent = "登出";
-                } else {
-                    authStatus.textContent = "把心願寫下來，讓祝福彼此看見";
-                    authButton.textContent = "管理者登入";
-                }
-                document.getElementById("bulk-delete").classList.toggle("visible", isAdmin);
-                render();
-            }
             function render() {
                 var query = search.value.trim().toLocaleLowerCase();
                 var shown = allNotes.filter(function (note) {
@@ -376,16 +307,13 @@
                     var dateText = isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("zh-TW", { year: "numeric", month: "short", day: "numeric" }).format(date);
                     var likeCount = reactionCounts[note.id] || 0;
                     var liked = Boolean(reactedByVisitor[note.id]);
-                    var deleteButton = isAdmin ? '<button class="delete-wish" type="button" data-delete="' +
-                        escapeHtml(note.id) + '" aria-label="刪除這張願望紙條">刪除</button>' : "";
                     return '<article class="card"><div class="card-meta"><span class="category">' + categories[note.category] +
                         '</span><time class="date" datetime="' + escapeHtml(note.createdAt) + '">' + escapeHtml(dateText) +
                         '</time></div><p class="wish-text">' + escapeHtml(note.text) + '</p><div class="card-bottom"><span class="author">' +
-                        escapeHtml(note.author || "匿名旅人") + '</span><span class="card-actions">' + deleteButton +
-                        '<button class="like" type="button" data-like="' +
+                        escapeHtml(note.author || "匿名旅人") + '</span><button class="like" type="button" data-like="' +
                         escapeHtml(note.id) + '" aria-pressed="' + String(liked) + '" aria-label="' + (liked ? "取消" : "送出") +
                         '祝福，' + likeCount + ' 個祝福"><span aria-hidden="true">' + (liked ? "♥" : "♡") +
-                        '</span><span>' + likeCount + "</span></button></span></div></article>";
+                        '</span><span>' + likeCount + "</span></button></div></article>";
                 }).join("");
             }
             form.addEventListener("submit", async function (event) {
@@ -433,87 +361,7 @@
                 });
             });
             search.addEventListener("input", render);
-            document.getElementById("bulk-delete").addEventListener("click", async function () {
-                if (!isAdmin) {
-                    showToast("只有管理者可以刪除全部紙條。");
-                    return;
-                }
-                if (!window.confirm("確定要刪除全部願望紙條嗎？此操作無法復原。")) return;
-                var button = document.getElementById("bulk-delete");
-                button.disabled = true;
-                var result = await supabaseClient
-                    .from("wishes")
-                    .delete()
-                    .gte("created_at", "1970-01-01T00:00:00.000Z");
-                button.disabled = false;
-                if (result.error) {
-                    console.error("無法刪除全部願望：", result.error);
-                    showToast("刪除失敗，請確認你仍是管理者。");
-                    return;
-                }
-                allNotes = [];
-                reactionCounts = {};
-                reactedByVisitor = {};
-                render();
-                showToast("全部願望紙條已刪除。");
-            });
-            var authDialog = document.getElementById("auth-dialog");
-            document.getElementById("auth-button").addEventListener("click", async function () {
-                if (currentUser) {
-                    var signOutResult = await supabaseClient.auth.signOut();
-                    if (signOutResult.error) {
-                        console.error("無法登出：", signOutResult.error);
-                        showToast("登出失敗，請稍後再試。");
-                    }
-                    return;
-                }
-                authDialog.showModal();
-            });
-            document.getElementById("auth-cancel").addEventListener("click", function () {
-                authDialog.close();
-            });
-            document.getElementById("auth-form").addEventListener("submit", async function (event) {
-                event.preventDefault();
-                var submitButton = event.currentTarget.querySelector("button[type='submit']");
-                submitButton.disabled = true;
-                var result = await supabaseClient.auth.signInWithPassword({
-                    email: document.getElementById("auth-email").value.trim(),
-                    password: document.getElementById("auth-password").value
-                });
-                submitButton.disabled = false;
-                if (result.error) {
-                    console.error("管理者登入失敗：", result.error);
-                    showToast("登入失敗，請確認 Email 與密碼。");
-                    return;
-                }
-                authDialog.close();
-                document.getElementById("auth-form").reset();
-                await refreshAdmin();
-                showToast(isAdmin ? "已登入管理者帳號。" : "登入成功，但此帳號不是管理者。");
-            });
             cards.addEventListener("click", async function (event) {
-                var deleteButton = event.target.closest("[data-delete]");
-                if (deleteButton) {
-                    if (!isAdmin) {
-                        showToast("只有管理者可以刪除願望。");
-                        return;
-                    }
-                    if (!window.confirm("確定要刪除這張願望紙條嗎？此操作無法復原。")) return;
-                    deleteButton.disabled = true;
-                    var deleteResult = await supabaseClient
-                        .from("wishes")
-                        .delete()
-                        .eq("id", deleteButton.dataset.delete);
-                    if (deleteResult.error) {
-                        console.error("無法刪除願望：", deleteResult.error);
-                        deleteButton.disabled = false;
-                        showToast("刪除失敗，請確認你仍是管理者。");
-                        return;
-                    }
-                    showToast("願望紙條已刪除。");
-                    await loadNotes();
-                    return;
-                }
                 var button = event.target.closest("[data-like]");
                 if (!button) return;
                 button.disabled = true;
@@ -543,14 +391,6 @@
             });
 
             visitorId = getVisitorId();
-            supabaseClient.auth.onAuthStateChange(function () {
-                refreshAdmin().catch(function (error) {
-                    console.error("無法更新登入狀態：", error);
-                });
-            });
-            refreshAdmin().catch(function (error) {
-                console.error("無法讀取登入狀態：", error);
-            });
             document.getElementById("cards").innerHTML =
                 '<div class="empty"><span class="empty-icon" aria-hidden="true">✳</span><strong>正在連接願望展示牆…</strong><p>很快就能看見大家的心願。</p></div>';
             supabaseClient.channel("public-wish-board")
